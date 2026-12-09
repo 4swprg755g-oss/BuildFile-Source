@@ -3,15 +3,24 @@ import UIKit
 
 struct MainView: View {
     @StateObject private var logger = Logger.shared
-    @State private var statusMessage: String = "Đã kích hoạt tự động · Sẵn sàng sử dụng"
-    @State private var isProxyActive: Bool = false
+
+    // Trạng thái hoạt động chính
+    @State private var isActive: Bool = false
+    @State private var statusText: String = "Sẵn sàng · Đã bỏ qua xác thực Key"
+
+    // Cấu hình trực tiếp trên trang chủ
+    @State private var proxyHost: String = "127.0.0.1"
+    @State private var proxyPort: String = "8080"
+    @State private var enableLocalPairing: Bool = true
+    @State private var enableAntiBanDNS: Bool = true
+    @State private var enablePacketFilter: Bool = false
+    @State private var enableKeepAlive: Bool = true
 
     private var deviceSummary: String {
         let model = UIDevice.current.model
-        let osVersion = UIDevice.current.systemVersion
+        let osVersion = DeviceInfo.systemVersion
         let rawId = UIDevice.current.identifierForVendor?.uuidString.replacingOccurrences(of: "-", with: "") ?? "9E8E90EF"
-        let shortId = String(rawId.prefix(8))
-        return "Thiết bị: \(model) · iOS \(osVersion) · \(shortId)"
+        return "\(model) · iOS \(osVersion) · ID: \(String(rawId.prefix(8)))"
     }
 
     var body: some View {
@@ -29,14 +38,15 @@ struct MainView: View {
                     .ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
-                        headerCard
-                        quickToggleCard
-                        modulesGrid
-                        footerNote
+                    VStack(spacing: 14) {
+                        headerSection
+                        mainPowerButton
+                        proxyConfigCard
+                        featureSwitchesCard
+                        liveLogCard
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 14)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
                     .padding(.bottom, 28)
                 }
             }
@@ -45,27 +55,41 @@ struct MainView: View {
         .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
         .onAppear {
-            logger.log("[MainView] Đã vào thẳng trang chủ (Bypass Key Auth)")
+            if logger.logs.isEmpty {
+                logger.log("[System] Khởi động trực tiếp trang chủ (No-Key Mode)")
+                logger.log("[Bundle] \(AppDefaults.bundleIdentifier)")
+            }
         }
     }
 
-    private var headerCard: some View {
-        VStack(spacing: 10) {
+    // MARK: - Header
+    private var headerSection: some View {
+        VStack(spacing: 8) {
             ZStack {
                 HexagonShape()
                     .fill(Color(hex: "1C1136"))
-                    .frame(width: 66, height: 74)
+                    .frame(width: 60, height: 68)
                     .overlay(
                         HexagonShape()
-                            .stroke(Color(hex: "7C3AED").opacity(0.75), lineWidth: 1.5)
+                            .stroke(
+                                isActive ? Color(hex: "34D399") : Color(hex: "7C3AED").opacity(0.8),
+                                lineWidth: 1.5
+                            )
                     )
-                    .shadow(color: Color(hex: "7C3AED").opacity(0.35), radius: 14, x: 0, y: 4)
+                    .shadow(
+                        color: (isActive ? Color(hex: "34D399") : Color(hex: "7C3AED")).opacity(0.35),
+                        radius: 14,
+                        x: 0,
+                        y: 4
+                    )
 
-                Image(systemName: "checkmark.shield.fill")
-                    .font(.system(size: 26, weight: .semibold))
+                Image(systemName: isActive ? "bolt.shield.fill" : "shield.lefthalf.filled")
+                    .font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "34D399"), Color(hex: "7C3AED")],
+                            colors: isActive
+                                ? [Color(hex: "34D399"), Color(hex: "10B981")]
+                                : [Color(hex: "C084FC"), Color(hex: "7C3AED")],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -73,21 +97,21 @@ struct MainView: View {
             }
 
             Text("PROXYIPA OB55")
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .font(.system(size: 21, weight: .heavy, design: .rounded))
                 .tracking(2.0)
                 .foregroundColor(.white)
 
-            Text(statusMessage)
-                .font(.system(size: 12.5, weight: .medium, design: .monospaced))
-                .foregroundColor(Color(hex: "34D399"))
+            Text(statusText)
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundColor(isActive ? Color(hex: "34D399") : Color(hex: "A855F7"))
 
             Text(deviceSummary)
                 .font(.system(size: 11, weight: .regular, design: .monospaced))
                 .foregroundColor(Color(hex: "9CA3AF"))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
-        .padding(.horizontal, 14)
+        .padding(.vertical, 16)
+        .padding(.horizontal, 12)
         .background(Color(hex: "120C22").opacity(0.92))
         .cornerRadius(16)
         .overlay(
@@ -96,145 +120,225 @@ struct MainView: View {
         )
     }
 
-    private var quickToggleCard: some View {
-        VStack(spacing: 12) {
-            Button(action: toggleMainAction) {
-                HStack(spacing: 10) {
-                    Image(systemName: isProxyActive ? "bolt.circle.fill" : "bolt.fill")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(isProxyActive ? Color(hex: "34D399") : Color(hex: "FBBF24"))
+    // MARK: - Nút kích hoạt chính
+    private var mainPowerButton: some View {
+        Button(action: toggleService) {
+            HStack(spacing: 10) {
+                Image(systemName: isActive ? "power.circle.fill" : "bolt.fill")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(isActive ? .white : Color(hex: "FBBF24"))
 
-                    Text(isProxyActive ? "ĐANG CHẠY · BẤM ĐỂ TẮT" : "KÍCH HOẠT NGAY")
-                        .font(.system(size: 14.5, weight: .bold))
-                        .tracking(1.3)
-                        .foregroundColor(.white)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(
-                    LinearGradient(
-                        colors: isProxyActive
-                            ? [Color(hex: "059669"), Color(hex: "047857")]
-                            : [Color(hex: "7C3AED"), Color(hex: "5B21B6")],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .cornerRadius(12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(hex: "A855F7").opacity(0.4), lineWidth: 1)
-                )
+                Text(isActive ? "ĐANG CHẠY · NHẤN ĐỂ DỪNG" : "KÍCH HOẠT PROXY NGAY")
+                    .font(.system(size: 14.5, weight: .bold))
+                    .tracking(1.3)
+                    .foregroundColor(.white)
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(
+                LinearGradient(
+                    colors: isActive
+                        ? [Color(hex: "059669"), Color(hex: "047857")]
+                        : [Color(hex: "7C3AED"), Color(hex: "5B21B6")],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(hex: "A855F7").opacity(0.45), lineWidth: 1)
+            )
         }
     }
 
-    private var modulesGrid: some View {
+    // MARK: - Cấu hình Host / Port
+    private var proxyConfigCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("CHỨC NĂNG HỆ THỐNG")
+            Text("CẤU HÌNH KẾT NỐI CỤC BỘ")
                 .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .tracking(1.2)
+                .tracking(1.1)
                 .foregroundColor(Color(hex: "9CA3AF"))
-                .padding(.leading, 4)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                NavigationLink(destination: MenuView()) {
-                    ModuleCard(icon: "slider.horizontal.3", title: "Menu Mod", subtitle: "Bảng điều khiển")
-                }
-                NavigationLink(destination: UnsandboxView()) {
-                    ModuleCard(icon: "lock.open.fill", title: "Unsandbox", subtitle: "Mở quyền hệ thống")
-                }
-                NavigationLink(destination: PersistenceHelperView()) {
-                    ModuleCard(icon: "arrow.triangle.2.circlepath", title: "Persistence", subtitle: "Giữ trạng thái")
-                }
-                NavigationLink(destination: TrollHelperOTAView()) {
-                    ModuleCard(icon: "arrow.down.app.fill", title: "Helper OTA", subtitle: "Cài đặt hỗ trợ")
-                }
-                NavigationLink(destination: SettingsView()) {
-                    ModuleCard(icon: "gearshape.fill", title: "Cài đặt", subtitle: "Tùy chỉnh cấu hình")
-                }
-                NavigationLink(destination: LogView()) {
-                    ModuleCard(icon: "terminal.fill", title: "Nhật ký", subtitle: "\(logger.logs.count) dòng log")
-                }
-            }
-
-            NavigationLink(destination: CreditsView()) {
-                HStack {
-                    Image(systemName: "info.circle.fill")
-                        .foregroundColor(Color(hex: "A855F7"))
-                    Text("Thông tin phiên bản & Credits")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .bold))
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("HOST / IP")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
                         .foregroundColor(Color(hex: "6B7280"))
+                    TextField("127.0.0.1", text: $proxyHost)
+                        .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .frame(height: 42)
+                        .background(Color(hex: "0B0716"))
+                        .cornerRadius(10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color(hex: "312154"), lineWidth: 1)
+                        )
                 }
-                .padding(.horizontal, 14)
-                .frame(height: 46)
-                .background(Color(hex: "120C22"))
-                .cornerRadius(12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(hex: "312154"), lineWidth: 1)
-                )
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("PORT")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(Color(hex: "6B7280"))
+                    TextField("8080", text: $proxyPort)
+                        .keyboardType(.numberPad)
+                        .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .frame(width: 96, height: 42)
+                        .background(Color(hex: "0B0716"))
+                        .cornerRadius(10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color(hex: "312154"), lineWidth: 1)
+                        )
+                }
             }
         }
+        .padding(14)
+        .background(Color(hex: "120C22").opacity(0.92))
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(hex: "312154"), lineWidth: 1)
+        )
     }
 
-    private var footerNote: some View {
-        VStack(spacing: 4) {
-            Text("// Đã gỡ bỏ xác thực Key Auth")
-            Text("// Truy cập trực tiếp toàn bộ tính năng")
+    // MARK: - Công tắc tính năng
+    private var featureSwitchesCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("TÙY CHỌN CHỨC NĂNG")
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                .tracking(1.1)
+                .foregroundColor(Color(hex: "9CA3AF"))
+
+            FeatureToggleRow(
+                icon: "antenna.radiowaves.left.and.right",
+                title: "Ghép đôi cục bộ (Local Pairing)",
+                subtitle: "Tự động kết nối dịch vụ hệ thống",
+                isOn: $enableLocalPairing
+            )
+
+            FeatureToggleRow(
+                icon: "lock.shield.fill",
+                title: "Lọc tên miền & Anti-Ban DNS",
+                subtitle: "Chặn telemetry & giữ ổn định kết nối",
+                isOn: $enableAntiBanDNS
+            )
+
+            FeatureToggleRow(
+                icon: "waveform.path.ecg",
+                title: "Tối ưu gói tin OB55",
+                subtitle: "Giảm độ trễ phản hồi mạng",
+                isOn: $enablePacketFilter
+            )
+
+            FeatureToggleRow(
+                icon: "arrow.triangle.2.circlepath",
+                title: "Giữ chạy nền (Background Audio)",
+                subtitle: "Duy trì tiến trình khi chuyển ứng dụng",
+                isOn: $enableKeepAlive
+            )
         }
-        .font(.system(size: 11, weight: .regular, design: .monospaced))
-        .foregroundColor(Color(hex: "6B7280"))
-        .padding(.top, 6)
+        .padding(14)
+        .background(Color(hex: "120C22").opacity(0.92))
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(hex: "312154"), lineWidth: 1)
+        )
     }
 
-    private func toggleMainAction() {
-        isProxyActive.toggle()
-        if isProxyActive {
-            statusMessage = "Đang hoạt động · Đã áp dụng cấu hình"
-            logger.log("[MainView] Kích hoạt trực tiếp thành công")
+    // MARK: - Nhật ký trực tiếp
+    private var liveLogCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("NHẬT KÝ HOẠT ĐỘNG")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .tracking(1.1)
+                    .foregroundColor(Color(hex: "9CA3AF"))
+                Spacer()
+                Button("Xóa log") {
+                    logger.logs.removeAll()
+                }
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundColor(Color(hex: "A855F7"))
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                if logger.logs.isEmpty {
+                    Text("// Chưa có nhật ký")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(Color(hex: "6B7280"))
+                } else {
+                    ForEach(Array(logger.logs.suffix(6).enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(Color(hex: "D1D5DB"))
+                            .lineLimit(2)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10)
+            .background(Color(hex: "090512"))
+            .cornerRadius(10)
+        }
+        .padding(14)
+        .background(Color(hex: "120C22").opacity(0.92))
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(hex: "312154"), lineWidth: 1)
+        )
+    }
+
+    private func toggleService() {
+        isActive.toggle()
+        if isActive {
+            statusText = "Đang chạy · \(proxyHost):\(proxyPort)"
+            logger.log("[Proxy] Kích hoạt \(proxyHost):\(proxyPort)")
+            logger.log("[Config] Pairing=\(enableLocalPairing ? "ON" : "OFF"), DNS=\(enableAntiBanDNS ? "ON" : "OFF"), OB55=\(enablePacketFilter ? "ON" : "OFF")")
         } else {
-            statusMessage = "Đã tạm dừng · Sẵn sàng kích hoạt"
-            logger.log("[MainView] Đã tắt trạng thái hoạt động")
+            statusText = "Đã dừng · Sẵn sàng kích hoạt lại"
+            logger.log("[Proxy] Đã ngắt kết nối cục bộ")
         }
     }
 }
 
-private struct ModuleCard: View {
+private struct FeatureToggleRow: View {
     let icon: String
     let title: String
     let subtitle: String
+    @Binding var isOn: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(Color(hex: "C084FC"))
-                .frame(width: 34, height: 34)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(isOn ? Color(hex: "34D399") : Color(hex: "C084FC"))
+                .frame(width: 32, height: 32)
                 .background(Color(hex: "1C1136"))
                 .cornerRadius(8)
 
-            Text(title)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(.white)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundColor(.white)
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(hex: "9CA3AF"))
+            }
 
-            Text(subtitle)
-                .font(.system(size: 11, weight: .regular))
-                .foregroundColor(Color(hex: "9CA3AF"))
-                .lineLimit(1)
+            Spacer()
+
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .tint(Color(hex: "7C3AED"))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color(hex: "120C22"))
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(hex: "312154"), lineWidth: 1)
-        )
+        .padding(.vertical, 4)
     }
 }
 
