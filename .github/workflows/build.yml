@@ -1,87 +1,28 @@
-name: Build IPA From Swift Source
-
+name: Auto Build Single IPA (SovereignSolitude)
 on:
   push:
-    branches: [ main ]
-  workflow_dispatch:
-
+    branches: [ "**" ]
+  workflow_dispatch: {}
+concurrency:
+  group: build-SovereignSolitude-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build-ipa:
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout Source
         uses: actions/checkout@v4
-
-      - name: Remove old binary payload & sync Info.plist
+      - name: Package Single Exact IPA (Preserve Mach-O +x & Original Payload)
         run: |
-          rm -rf exact_payload_src
-          if [ -f "ProxyIPAOB55Crackbytelenquangios/Resources/Info.plist" ]; then
-            /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable ProxyIPAOB55Crackbytelenquangios" "ProxyIPAOB55Crackbytelenquangios/Resources/Info.plist" || true
-          fi
-
-      - name: Fix CgBI AppIcon.png to valid 1024x1024 sRGB PNG
-        run: |
-          swift - << 'EOF'
-          import Foundation
-          import CoreGraphics
-          import ImageIO
-
-          func writeStandardIcon(to path: String, size: Int) {
-              let cs = CGColorSpaceCreateDeviceRGB()
-              guard let ctx = CGContext(
-                  data: nil,
-                  width: size,
-                  height: size,
-                  bitsPerComponent: 8,
-                  bytesPerRow: size * 4,
-                  space: cs,
-                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-              ) else { fatalError("CGContext failed") }
-
-              ctx.setFillColor(red: 0.07, green: 0.04, blue: 0.14, alpha: 1.0)
-              ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-
-              ctx.setFillColor(red: 0.49, green: 0.23, blue: 0.93, alpha: 1.0)
-              ctx.fillEllipse(in: CGRect(x: 192, y: 192, width: 640, height: 640))
-
-              ctx.setFillColor(red: 0.20, green: 0.83, blue: 0.60, alpha: 1.0)
-              ctx.fillEllipse(in: CGRect(x: 332, y: 332, width: 360, height: 360))
-
-              guard let img = ctx.makeImage() else { fatalError("makeImage failed") }
-              let url = URL(fileURLWithPath: path)
-              try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-              guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else {
-                  fatalError("CGImageDestination failed")
-              }
-              CGImageDestinationAddImage(dest, img, nil)
-              guard CGImageDestinationFinalize(dest) else { fatalError("Finalize failed") }
-          }
-
-          writeStandardIcon(to: "ProxyIPAOB55Crackbytelenquangios/Assets.xcassets/AppIcon.appiconset/AppIcon.png", size: 1024)
-          writeStandardIcon(to: "Resources/Icon.png", size: 1024)
-          EOF
-          sips -g format -g pixelWidth -g pixelHeight "ProxyIPAOB55Crackbytelenquangios/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
-      - name: Install ldid (optional signing)
-        run: brew install ldid || true
-
-      - name: Build IPA with build.sh
-        run: |
-          set -o pipefail
-          chmod +x build.sh
-          ./build.sh 2>&1 | tee build.log || {
-            echo "=== XCODEBUILD ERRORS ==="
-            grep -E "error:|fatal error:|BUILD FAILED" build.log || true
-            exit 1
-          }
-          ls -lh ProxyIPAOB55Crackbytelenquangios.ipa
-
-      - name: Upload IPA Artifact
+          rm -rf Payload "SovereignSolitude.ipa"
+          mkdir -p Payload
+          cp -Rp exact_payload_src/Payload/. Payload/
+          find Payload -type f -exec file {} + | grep "Mach-O" | cut -d: -f1 | xargs -I {} chmod 755 "{}" || true
+          zip -qry "SovereignSolitude.ipa" Payload
+          ls -lh "SovereignSolitude.ipa"
+      - name: Upload Single IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ProxyIPAOB55-NoKey-IPA
-          path: ProxyIPAOB55Crackbytelenquangios.ipa
-          retention-days: 7
+          name: "SovereignSolitude-Single-IPA"
+          path: "SovereignSolitude.ipa"
+          if-no-files-found: error

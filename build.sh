@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-PROJECT_NAME="ProxyIPAOB55Crackbytelenquangios"
-SCHEME_NAME="ProxyIPAOB55Crackbytelenquangios"
+PROJECT_NAME="SovereignSolitude"
+SCHEME_NAME="SovereignSolitude"
 BUILD_DIR="build"
 
 rm -rf "$BUILD_DIR" Payload "$PROJECT_NAME.ipa"

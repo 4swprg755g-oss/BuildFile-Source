@@ -1,0 +1,293 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B20000020000000000001000 /* SovereignSolitudeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001000 /* SovereignSolitudeApp.swift */; };
+		B20000020000000000001002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001002 /* Assets.xcassets */; };
+		B20000020000000000001008 /* Color++.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001008 /* Color++.swift */; };
+		B20000020000000000001009 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001009 /* CreditsView.swift */; };
+		B20000020000000000001010 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001010 /* LogView.swift */; };
+		B20000020000000000001011 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001011 /* MainView.swift */; };
+		B20000020000000000001012 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001012 /* MenuView.swift */; };
+		B20000020000000000001013 /* PersistenceHelperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001013 /* PersistenceHelperView.swift */; };
+		B20000020000000000001014 /* PopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001014 /* PopupView.swift */; };
+		B20000020000000000001015 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001015 /* SettingsView.swift */; };
+		B20000020000000000001016 /* TrollHelperOTAView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001016 /* TrollHelperOTAView.swift */; };
+		B20000020000000000001017 /* UnsandboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001017 /* UnsandboxView.swift */; };
+		B20000020000000000001018 /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001018 /* Defaults.swift */; };
+		B20000020000000000001019 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001019 /* Device.swift */; };
+		B20000020000000000001020 /* InstalledApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001020 /* InstalledApp.swift */; };
+		B20000020000000000001021 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001021 /* Logger.swift */; };
+		B20000020000000000001023 /* escalate.c in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001023 /* escalate.c */; };
+		B20000020000000000001025 /* install.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001025 /* install.m */; };
+		B20000020000000000001027 /* remount.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001027 /* remount.m */; };
+		B20000020000000000001029 /* run.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001029 /* run.m */; };
+		B20000020000000000001031 /* update.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001031 /* update.m */; };
+		B20000020000000000001032 /* Extract.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001032 /* Extract.swift */; };
+		B20000020000000000001033 /* Installation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001033 /* Installation.swift */; };
+		B20000020000000000001034 /* Update.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001034 /* Update.swift */; };
+		B20000020000000000001036 /* ExploitBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001036 /* ExploitBridge.m */; };
+		B20000020000000000001038 /* KernelHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001038 /* KernelHelper.m */; };
+		B20000020000000000001040 /* patchfinder.c in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001040 /* patchfinder.c */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000001 /* SovereignSolitude.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SovereignSolitude.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000010000000000001000 /* SovereignSolitudeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/SovereignSolitudeApp.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001001 /* SovereignSolitude-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/SovereignSolitude-Bridging-Header.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "SovereignSolitude/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001008 /* Color++.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Extensions/Color++.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001009 /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/CreditsView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001010 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/LogView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001011 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/MainView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001012 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/MenuView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001013 /* PersistenceHelperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/PersistenceHelperView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001014 /* PopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/PopupView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001015 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001016 /* TrollHelperOTAView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/TrollHelperOTAView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001017 /* UnsandboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/UI/UnsandboxView.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001018 /* Defaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Models/Defaults.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001019 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Models/Device.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001020 /* InstalledApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Models/InstalledApp.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001021 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Models/Logger.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001022 /* escalate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Installer/escalate.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001023 /* escalate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "SovereignSolitude/Installer/escalate.c"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001024 /* install.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Installer/install.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001025 /* install.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Installer/install.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001026 /* remount.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Installer/remount.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001027 /* remount.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Installer/remount.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001028 /* run.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Installer/run.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001029 /* run.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Installer/run.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001030 /* update.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Installer/update.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001031 /* update.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Installer/update.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001032 /* Extract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Installer/Extract.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001033 /* Installation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Installer/Installation.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001034 /* Update.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SovereignSolitude/Installer/Update.swift"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001035 /* ExploitBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Exploitation/ExploitBridge.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001036 /* ExploitBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Exploitation/ExploitBridge.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001037 /* KernelHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/Exploitation/KernelHelper.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001038 /* KernelHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "SovereignSolitude/Exploitation/KernelHelper.m"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001039 /* patchfinder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/patchfinder/patchfinder.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001040 /* patchfinder.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "SovereignSolitude/patchfinder/patchfinder.c"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001041 /* external.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SovereignSolitude/External/include/external.h"; sourceTree = SOURCE_ROOT; };
+		A10000010000000000001043 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SovereignSolitude/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		G00000000000000000000001 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A10000010000000000001000 /* SovereignSolitudeApp.swift */,
+				A10000010000000000001001 /* SovereignSolitude-Bridging-Header.h */,
+				A10000010000000000001002 /* Assets.xcassets */,
+				A10000010000000000001008 /* Color++.swift */,
+				A10000010000000000001009 /* CreditsView.swift */,
+				A10000010000000000001010 /* LogView.swift */,
+				A10000010000000000001011 /* MainView.swift */,
+				A10000010000000000001012 /* MenuView.swift */,
+				A10000010000000000001013 /* PersistenceHelperView.swift */,
+				A10000010000000000001014 /* PopupView.swift */,
+				A10000010000000000001015 /* SettingsView.swift */,
+				A10000010000000000001016 /* TrollHelperOTAView.swift */,
+				A10000010000000000001017 /* UnsandboxView.swift */,
+				A10000010000000000001018 /* Defaults.swift */,
+				A10000010000000000001019 /* Device.swift */,
+				A10000010000000000001020 /* InstalledApp.swift */,
+				A10000010000000000001021 /* Logger.swift */,
+				A10000010000000000001022 /* escalate.h */,
+				A10000010000000000001023 /* escalate.c */,
+				A10000010000000000001024 /* install.h */,
+				A10000010000000000001025 /* install.m */,
+				A10000010000000000001026 /* remount.h */,
+				A10000010000000000001027 /* remount.m */,
+				A10000010000000000001028 /* run.h */,
+				A10000010000000000001029 /* run.m */,
+				A10000010000000000001030 /* update.h */,
+				A10000010000000000001031 /* update.m */,
+				A10000010000000000001032 /* Extract.swift */,
+				A10000010000000000001033 /* Installation.swift */,
+				A10000010000000000001034 /* Update.swift */,
+				A10000010000000000001035 /* ExploitBridge.h */,
+				A10000010000000000001036 /* ExploitBridge.m */,
+				A10000010000000000001037 /* KernelHelper.h */,
+				A10000010000000000001038 /* KernelHelper.m */,
+				A10000010000000000001039 /* patchfinder.h */,
+				A10000010000000000001040 /* patchfinder.c */,
+				A10000010000000000001041 /* external.h */,
+				A10000010000000000001043 /* Info.plist */,
+				G00000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000001 /* SovereignSolitude.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000000000000000000001 /* SovereignSolitude */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000000000000000000002 /* Build configuration list for PBXNativeTarget "SovereignSolitude" */;
+			buildPhases = (
+				P00000000000000000000001 /* Sources */,
+				P00000000000000000000002 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = "SovereignSolitude";
+			productName = "SovereignSolitude";
+			productReference = A00000000000000000000001 /* SovereignSolitude.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		R00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = C00000000000000000000001 /* Build configuration list for PBXProject "SovereignSolitude" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000000000000000000001 /* Main */;
+			productRefGroup = G00000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000000000000000000001 /* SovereignSolitude */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		P00000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000020000000000001002 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		P00000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000020000000000001000 /* SovereignSolitudeApp.swift in Sources */,
+				B20000020000000000001008 /* Color++.swift in Sources */,
+				B20000020000000000001009 /* CreditsView.swift in Sources */,
+				B20000020000000000001010 /* LogView.swift in Sources */,
+				B20000020000000000001011 /* MainView.swift in Sources */,
+				B20000020000000000001012 /* MenuView.swift in Sources */,
+				B20000020000000000001013 /* PersistenceHelperView.swift in Sources */,
+				B20000020000000000001014 /* PopupView.swift in Sources */,
+				B20000020000000000001015 /* SettingsView.swift in Sources */,
+				B20000020000000000001016 /* TrollHelperOTAView.swift in Sources */,
+				B20000020000000000001017 /* UnsandboxView.swift in Sources */,
+				B20000020000000000001018 /* Defaults.swift in Sources */,
+				B20000020000000000001019 /* Device.swift in Sources */,
+				B20000020000000000001020 /* InstalledApp.swift in Sources */,
+				B20000020000000000001021 /* Logger.swift in Sources */,
+				B20000020000000000001023 /* escalate.c in Sources */,
+				B20000020000000000001025 /* install.m in Sources */,
+				B20000020000000000001027 /* remount.m in Sources */,
+				B20000020000000000001029 /* run.m in Sources */,
+				B20000020000000000001031 /* update.m in Sources */,
+				B20000020000000000001032 /* Extract.swift in Sources */,
+				B20000020000000000001033 /* Installation.swift in Sources */,
+				B20000020000000000001034 /* Update.swift in Sources */,
+				B20000020000000000001036 /* ExploitBridge.m in Sources */,
+				B20000020000000000001038 /* KernelHelper.m in Sources */,
+				B20000020000000000001040 /* patchfinder.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D00000000000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D00000000000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 4335;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"SovereignSolitude",
+					"SovereignSolitude/External/include",
+				);
+				INFOPLIST_FILE = "SovereignSolitude/Resources/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "4335";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.apple.mobile.MobileHouseArrest";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "SovereignSolitude/SovereignSolitude-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000000000000000000001 /* Build configuration list for PBXProject "SovereignSolitude" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D00000000000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000000000000000000002 /* Build configuration list for PBXNativeTarget "SovereignSolitude" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D00000000000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = R00000000000000000000001 /* Project object */;
+}
