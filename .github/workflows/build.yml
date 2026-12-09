@@ -12,12 +12,55 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Remove old binary payload & fix Info.plist
+      - name: Remove old binary payload & sync Info.plist
         run: |
           rm -rf exact_payload_src
           if [ -f "ProxyIPAOB55Crackbytelenquangios/Resources/Info.plist" ]; then
             /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable ProxyIPAOB55Crackbytelenquangios" "ProxyIPAOB55Crackbytelenquangios/Resources/Info.plist" || true
           fi
+
+      - name: Fix CgBI AppIcon.png to valid 1024x1024 sRGB PNG
+        run: |
+          swift - << 'EOF'
+          import Foundation
+          import CoreGraphics
+          import ImageIO
+
+          func writeStandardIcon(to path: String, size: Int) {
+              let cs = CGColorSpaceCreateDeviceRGB()
+              guard let ctx = CGContext(
+                  data: nil,
+                  width: size,
+                  height: size,
+                  bitsPerComponent: 8,
+                  bytesPerRow: size * 4,
+                  space: cs,
+                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+              ) else { fatalError("CGContext failed") }
+
+              ctx.setFillColor(red: 0.07, green: 0.04, blue: 0.14, alpha: 1.0)
+              ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+
+              ctx.setFillColor(red: 0.49, green: 0.23, blue: 0.93, alpha: 1.0)
+              ctx.fillEllipse(in: CGRect(x: 192, y: 192, width: 640, height: 640))
+
+              ctx.setFillColor(red: 0.20, green: 0.83, blue: 0.60, alpha: 1.0)
+              ctx.fillEllipse(in: CGRect(x: 332, y: 332, width: 360, height: 360))
+
+              guard let img = ctx.makeImage() else { fatalError("makeImage failed") }
+              let url = URL(fileURLWithPath: path)
+              try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+              guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else {
+                  fatalError("CGImageDestination failed")
+              }
+              CGImageDestinationAddImage(dest, img, nil)
+              guard CGImageDestinationFinalize(dest) else { fatalError("Finalize failed") }
+          }
+
+          writeStandardIcon(to: "ProxyIPAOB55Crackbytelenquangios/Assets.xcassets/AppIcon.appiconset/AppIcon.png", size: 1024)
+          writeStandardIcon(to: "Resources/Icon.png", size: 1024)
+          EOF
+          sips -g format -g pixelWidth -g pixelHeight "ProxyIPAOB55Crackbytelenquangios/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
@@ -27,8 +70,13 @@ jobs:
 
       - name: Build IPA with build.sh
         run: |
+          set -o pipefail
           chmod +x build.sh
-          ./build.sh
+          ./build.sh 2>&1 | tee build.log || {
+            echo "=== XCODEBUILD ERRORS ==="
+            grep -E "error:|fatal error:|BUILD FAILED" build.log || true
+            exit 1
+          }
           ls -lh ProxyIPAOB55Crackbytelenquangios.ipa
 
       - name: Upload IPA Artifact
