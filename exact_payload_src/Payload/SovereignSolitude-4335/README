@@ -6,3 +6,9 @@ Minimum iOS: 16.0
 
 Build command:
   chmod +x build.sh && ./build.sh
+
+Development demo modification:
+- App launches directly into MainView.
+- MainView is a local demo home screen with navigation to the supplied sample views.
+- No key screen, remote activation, license bypass, or premium unlock is implemented.
+- Build with Xcode on macOS using the included project/scheme.
