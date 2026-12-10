@@ -8,7 +8,7 @@ struct LogView: View {
         NavigationView {
             List {
                 if logger.logs.isEmpty {
-                    Text("Chưa có nhật ký hoạt động.")
+                    Text("Chưa có nhật ký phiên.")
                         .foregroundColor(.secondary)
                 } else {
                     ForEach(Array(logger.logs.enumerated()), id: \.offset) { _, line in
@@ -17,7 +17,7 @@ struct LogView: View {
                     }
                 }
             }
-            .navigationTitle("Nhật ký Patch")
+            .navigationTitle("Nhật ký phiên")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Đóng") { dismiss() }

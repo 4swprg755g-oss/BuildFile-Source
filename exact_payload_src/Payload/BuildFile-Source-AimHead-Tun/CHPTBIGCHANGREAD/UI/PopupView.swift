@@ -5,10 +5,15 @@ struct PopupView: View {
     @State private var inputKey: String = ""
     @State private var revealKey: Bool = false
 
+    private let bgDark = Color(hex: "06130D")
+    private let cardDark = Color(hex: "0D2118")
+    private let cardInner = Color(hex: "081710")
+    private let emerald = Color(hex: "1FE37A")
+
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(hex: "06130D"), Color(hex: "0B1F16"), Color(hex: "050D09")],
+                colors: [bgDark, Color(hex: "0B1F16"), Color(hex: "040C08")],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -17,28 +22,28 @@ struct PopupView: View {
             VStack(spacing: 22) {
                 Spacer()
 
-                ZStack {
-                    Circle()
-                        .fill(Color(hex: "1FE37A").opacity(0.14))
-                        .frame(width: 88, height: 88)
-                    Image(systemName: "key.fill")
-                        .font(.system(size: 36, weight: .bold))
-                        .foregroundColor(Color(hex: "1FE37A"))
-                }
+                BrandLogoView()
+                    .frame(width: 84, height: 84)
+                    .clipShape(RoundedRectangle(cornerRadius: 22))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 22)
+                            .stroke(emerald.opacity(0.45), lineWidth: 1.5)
+                    )
+                    .shadow(color: emerald.opacity(0.25), radius: 14)
 
                 VStack(spacing: 6) {
                     Text("Menu BIGCHANG")
                         .font(.title2.bold())
                         .foregroundColor(.white)
-                    Text("Xác thực Key truy cập hệ thống")
+                    Text("AIMHEAD FFVN • Xác thực Key")
                         .font(.subheadline)
-                        .foregroundColor(Color.white.opacity(0.65))
+                        .foregroundColor(emerald.opacity(0.9))
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("NHẬP KEY KÍCH HOẠT")
+                    Text("NHẬP KEY ĐĂNG NHẬP")
                         .font(.caption.weight(.semibold))
-                        .foregroundColor(Color(hex: "1FE37A"))
+                        .foregroundColor(emerald)
 
                     HStack {
                         Group {
@@ -65,10 +70,10 @@ struct PopupView: View {
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
-                    .background(Color(hex: "07140E"))
+                    .background(cardInner)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color(hex: "1FE37A").opacity(0.45), lineWidth: 1)
+                            .stroke(emerald.opacity(0.45), lineWidth: 1)
                     )
                     .cornerRadius(12)
 
@@ -84,31 +89,31 @@ struct PopupView: View {
                     Button {
                         _ = auth.verifyKey(inputKey)
                     } label: {
-                        HStack {
+                        HStack(spacing: 8) {
                             Image(systemName: "lock.open.fill")
-                            Text("Đăng nhập")
+                            Text("Xác nhận")
                                 .fontWeight(.bold)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color(hex: "1FE37A"))
+                        .background(emerald)
                         .foregroundColor(Color(hex: "04130A"))
                         .cornerRadius(14)
                     }
                     .padding(.top, 4)
                 }
                 .padding(20)
-                .background(Color(hex: "0D2118"))
+                .background(cardDark)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color(hex: "1FE37A").opacity(0.25), lineWidth: 1)
+                        .stroke(emerald.opacity(0.25), lineWidth: 1)
                 )
                 .cornerRadius(20)
                 .padding(.horizontal, 20)
 
                 Text("Phát triển bởi https://t.me/BIGKER1")
                     .font(.caption)
-                    .foregroundColor(Color(hex: "1FE37A").opacity(0.8))
+                    .foregroundColor(emerald.opacity(0.8))
 
                 Spacer()
             }

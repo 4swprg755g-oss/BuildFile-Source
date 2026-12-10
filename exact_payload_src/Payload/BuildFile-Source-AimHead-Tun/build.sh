@@ -22,7 +22,10 @@ APP_PATH=$(find "$BUILD_DIR/DerivedData" -name "*.app" -type d | head -n 1)
 mkdir -p Payload
 cp -R "$APP_PATH" "Payload/$PROJECT_NAME.app"
 
-# Ensure AIMHEAD FFVN.3105 is present inside bundle
+if [ -f "CHPTBIGCHANGREAD/Resources/MenuLogo.png" ]; then
+    cp -f "CHPTBIGCHANGREAD/Resources/MenuLogo.png" "Payload/$PROJECT_NAME.app/MenuLogo.png"
+fi
+
 if [ -f "CHPTBIGCHANGREAD/Resources/Patches/AIMHEAD FFVN.3105" ]; then
     mkdir -p "Payload/$PROJECT_NAME.app/Patches"
     cp -f "CHPTBIGCHANGREAD/Resources/Patches/AIMHEAD FFVN.3105" "Payload/$PROJECT_NAME.app/Patches/AIMHEAD FFVN.3105"

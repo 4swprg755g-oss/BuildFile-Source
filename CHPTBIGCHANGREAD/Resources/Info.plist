@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>CHẤP TÔ BIGCHANG READ</string>
+	<string>Menu BIGCHANG</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -24,7 +24,7 @@
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
-	<string>ThreeOneOSFive</string>
+	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFiles</key>
 	<array>
 		<string>icon.png</string>
@@ -36,7 +36,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>CHẤP TÔ BIGCHANG READ</string>
+	<string>CHPTBIGCHANGREAD</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -54,12 +54,20 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>7</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>freefireth</string>
+		<string>freefiremax</string>
+		<string>garenakgvn</string>
+		<string>filza</string>
+		<string>threeoneosfive</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>MinimumOSVersion</key>
-	<string>10.0</string>
+	<string>15.0</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>3105 needs access to documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

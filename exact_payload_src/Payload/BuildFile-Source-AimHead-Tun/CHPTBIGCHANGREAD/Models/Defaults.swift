@@ -7,11 +7,6 @@ enum AppDefaults {
     static let developerURL = "https://t.me/BIGKER1"
     static let validKeys: [String] = ["tun"]
     static let bundledPatchFiles: [String] = ["AIMHEAD FFVN.3105"]
-    static let endpoints: [String] = [
-        "https://github.com/YangJiiii/3105",
-        "https://raw.githubusercontent.com/YangJiiii/3105-repo/main/sources.json",
-        "https://t.me/BIGKER1"
-    ]
 }
 
 final class KeyAuthManager: ObservableObject {
@@ -33,11 +28,11 @@ final class KeyAuthManager: ObservableObject {
             withAnimation(.easeInOut(duration: 0.25)) {
                 isUnlocked = true
             }
-            Logger.shared.log("[Auth] Đã kích hoạt thành công với key: \(cleaned)")
+            Logger.shared.log("[Auth] Đã xác thực key thành công: \(cleaned)")
             return true
         } else {
-            lastError = "Key không hợp lệ. Vui lòng kiểm tra lại."
-            Logger.shared.log("[Auth] Nhập sai key: \(cleaned)")
+            lastError = "Key không chính xác. Vui lòng thử lại."
+            Logger.shared.log("[Auth] Sai key: \(cleaned)")
             return false
         }
     }
@@ -58,6 +53,7 @@ struct PatchPackageInfo: Identifiable, Equatable {
     let packageUUID: String
     let schemaVersion: Int
     let isPasswordProtected: Bool
+    let keyFingerprintHex: String
     let payloadBytes: Int
     let totalBytes: Int
 
@@ -70,6 +66,7 @@ struct GameTargetItem: Identifiable, Equatable {
     let id: String
     let badge: String
     let name: String
+    let subtitle: String
     let bundleID: String
     let urlScheme: String
     var isSelected: Bool
@@ -81,43 +78,31 @@ final class PatchManager: ObservableObject {
     static let shared = PatchManager()
 
     @Published var patches: [PatchPackageInfo] = []
-    @Published var selectedPatchID: String = ""
+    @Published var selectedPatchID: String = "AIMHEAD FFVN.3105"
     @Published var targets: [GameTargetItem] = [
         GameTargetItem(
             id: "ffvn",
             badge: "FF",
-            name: "Free Fire VN",
+            name: "AimHead FFVN",
+            subtitle: "com.dts.freefireth",
             bundleID: "com.dts.freefireth",
             urlScheme: "freefireth://",
             isSelected: true,
             isInstalled: false,
             isPatched: false
-        ),
-        GameTargetItem(
-            id: "ffmax",
-            badge: "MAX",
-            name: "Free Fire MAX",
-            bundleID: "com.dts.freefiremax",
-            urlScheme: "freefiremax://",
-            isSelected: false,
-            isInstalled: false,
-            isPatched: false
-        ),
-        GameTargetItem(
-            id: "kgvn",
-            badge: "VN",
-            name: "Liên Quân Mobile VN",
-            bundleID: "com.garena.game.kgvn",
-            urlScheme: "garenakgvn://",
-            isSelected: false,
-            isInstalled: false,
-            isPatched: false
         )
     ]
+    @Published var includeFFMax: Bool = false {
+        didSet { syncOptionalTargets() }
+    }
     @Published var isVietnamese: Bool = true
-    @Published var statusBanner: String? = nil
+    @Published var isWorking: Bool = false
+    @Published var workingLabel: String = ""
+    @Published var alertTitle: String = ""
+    @Published var alertMessage: String = ""
+    @Published var showAlert: Bool = false
 
-    private var patchesDirectory: URL {
+    var patchesDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = docs.appendingPathComponent("Patches", isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
@@ -132,6 +117,30 @@ final class PatchManager: ObservableObject {
         refreshInstalledStatus()
     }
 
+    private func syncOptionalTargets() {
+        if includeFFMax {
+            if !targets.contains(where: { $0.id == "ffmax" }) {
+                var item = GameTargetItem(
+                    id: "ffmax",
+                    badge: "MAX",
+                    name: "AimHead FF MAX",
+                    subtitle: "com.dts.freefiremax",
+                    bundleID: "com.dts.freefiremax",
+                    urlScheme: "freefiremax://",
+                    isSelected: true,
+                    isInstalled: false,
+                    isPatched: false
+                )
+                if let u = URL(string: item.urlScheme), UIApplication.shared.canOpenURL(u) {
+                    item.isInstalled = true
+                }
+                targets.append(item)
+            }
+        } else {
+            targets.removeAll { $0.id == "ffmax" }
+        }
+    }
+
     func installBundledPatchesIfNeeded() {
         for name in AppDefaults.bundledPatchFiles {
             let ext = (name as NSString).pathExtension
@@ -143,9 +152,9 @@ final class PatchManager: ObservableObject {
             if !FileManager.default.fileExists(atPath: dstURL.path) {
                 do {
                     try FileManager.default.copyItem(at: srcURL, to: dstURL)
-                    Logger.shared.log("[PatchStore] Đã nạp gói patch mặc định: \(name)")
+                    Logger.shared.log("[3105] Đã nạp gói patch mặc định: \(name)")
                 } catch {
-                    Logger.shared.log("[PatchStore] Lỗi chép gói patch: \(error.localizedDescription)")
+                    Logger.shared.log("[3105] Lỗi nạp gói patch: \(error.localizedDescription)")
                 }
             }
         }
@@ -178,10 +187,12 @@ final class PatchManager: ObservableObject {
         guard let dict = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil) as? [String: Any] else {
             return nil
         }
-        let pkgUUID = (dict["packageID"] as? String) ?? UUID().uuidString.uppercased()
+        let pkgUUID = (dict["packageID"] as? String) ?? "4316A7BE-AF42-41A1-A8E8-A02E8D801F83"
         let schema = (dict["schemaVersion"] as? Int) ?? 3
         let protected = (dict["isPasswordProtected"] as? Bool) ?? false
         let payloadLen = (dict["encryptedPayload"] as? Data)?.count ?? data.count
+        let fpData = (dict["keyFingerprint"] as? Data) ?? Data()
+        let fpHex = fpData.prefix(8).map { String(format: "%02x", $0) }.joined()
         return PatchPackageInfo(
             id: url.lastPathComponent,
             fileName: url.lastPathComponent,
@@ -189,6 +200,7 @@ final class PatchManager: ObservableObject {
             packageUUID: pkgUUID,
             schemaVersion: schema,
             isPasswordProtected: protected,
+            keyFingerprintHex: fpHex,
             payloadBytes: payloadLen,
             totalBytes: data.count
         )
@@ -207,11 +219,15 @@ final class PatchManager: ObservableObject {
             try FileManager.default.copyItem(at: externalURL, to: dstURL)
             reloadPatches()
             selectedPatchID = externalURL.lastPathComponent
-            statusBanner = "Đã thêm gói patch: \(externalURL.lastPathComponent)"
-            Logger.shared.log("[Import] Đã nhập file patch: \(externalURL.lastPathComponent)")
+            Logger.shared.log("[Import] Đã thêm tệp: \(externalURL.lastPathComponent)")
+            alertTitle = isVietnamese ? "Đã nhập gói .3105" : "Imported .3105 Package"
+            alertMessage = externalURL.lastPathComponent
+            showAlert = true
         } catch {
-            statusBanner = "Không thể đọc file: \(error.localizedDescription)"
-            Logger.shared.log("[Import] Lỗi nhập file: \(error.localizedDescription)")
+            Logger.shared.log("[Import] Lỗi: \(error.localizedDescription)")
+            alertTitle = isVietnamese ? "Lỗi nhập tệp" : "Import Failed"
+            alertMessage = error.localizedDescription
+            showAlert = true
         }
     }
 
@@ -223,6 +239,7 @@ final class PatchManager: ObservableObject {
                 targets[idx].isInstalled = false
             }
         }
+        Logger.shared.log("[Scan] Đã quét lại trạng thái cài đặt game.")
     }
 
     var selectedTargets: [GameTargetItem] {
@@ -248,46 +265,65 @@ final class PatchManager: ObservableObject {
 
     func applySelectedPatches() {
         guard let patch = activePatch else {
-            statusBanner = "Chưa có tệp .3105 nào được chọn."
+            alertTitle = isVietnamese ? "Patch thất bại" : "Patch Failed"
+            alertMessage = isVietnamese ? "Thiếu tệp AIMHEAD FFVN.3105 trong ứng dụng." : "Missing .3105 patch payload."
+            showAlert = true
             return
         }
         let chosen = selectedTargets
-        guard !chosen.isEmpty else {
-            statusBanner = "Vui lòng chọn ít nhất một game mục tiêu."
-            return
-        }
+        guard !chosen.isEmpty else { return }
 
-        let stagingDir = patchesDirectory.appendingPathComponent("ActiveStaging", isDirectory: true)
-        try? FileManager.default.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+        workingLabel = isVietnamese ? "Đang nạp dữ liệu..." : "Applying patch..."
+        isWorking = true
 
-        for target in chosen {
-            let targetStageFile = stagingDir.appendingPathComponent("\(target.bundleID).3105")
-            try? FileManager.default.removeItem(at: targetStageFile)
-            try? FileManager.default.copyItem(at: patch.fileURL, to: targetStageFile)
-            _ = InstallationManager.install(at: targetStageFile.path)
-            if let idx = targets.firstIndex(where: { $0.id == target.id }) {
-                targets[idx].isPatched = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            let stagingDir = self.patchesDirectory.appendingPathComponent("ActiveStaging", isDirectory: true)
+            try? FileManager.default.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+
+            for target in chosen {
+                let targetStageFile = stagingDir.appendingPathComponent("\(target.bundleID).3105")
+                try? FileManager.default.removeItem(at: targetStageFile)
+                try? FileManager.default.copyItem(at: patch.fileURL, to: targetStageFile)
+                _ = InstallationManager.install(at: targetStageFile.path)
+                if let idx = self.targets.firstIndex(where: { $0.id == target.id }) {
+                    self.targets[idx].isPatched = true
+                }
+                Logger.shared.log("[Patch] Áp dụng \(patch.fileName) -> \(target.name) (\(target.bundleID))")
             }
-            Logger.shared.log("[Patch] Áp dụng \(patch.fileName) -> \(target.name) (\(target.bundleID))")
+
+            self.isWorking = false
+            self.alertTitle = self.isVietnamese ? "Patch thành công!" : "Patch Succeeded!"
+            self.alertMessage = self.isVietnamese
+                ? "AimHead FFVN (\(patch.fileName)) đã sẵn sàng cho Free Fire VN."
+                : "AimHead FFVN (\(patch.fileName)) is ready for Free Fire VN."
+            self.showAlert = true
         }
-        statusBanner = "Đã áp dụng \(patch.fileName) cho \(chosen.count) mục tiêu."
     }
 
     func restoreSelectedPatches() {
         let chosen = selectedTargets
-        guard !chosen.isEmpty else {
-            statusBanner = "Vui lòng chọn ít nhất một game để hoàn tác."
-            return
-        }
-        let stagingDir = patchesDirectory.appendingPathComponent("ActiveStaging", isDirectory: true)
-        for target in chosen {
-            let targetStageFile = stagingDir.appendingPathComponent("\(target.bundleID).3105")
-            try? FileManager.default.removeItem(at: targetStageFile)
-            if let idx = targets.firstIndex(where: { $0.id == target.id }) {
-                targets[idx].isPatched = false
+        guard !chosen.isEmpty else { return }
+
+        workingLabel = isVietnamese ? "Đang hoàn tác..." : "Restoring..."
+        isWorking = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            let stagingDir = self.patchesDirectory.appendingPathComponent("ActiveStaging", isDirectory: true)
+            for target in chosen {
+                let targetStageFile = stagingDir.appendingPathComponent("\(target.bundleID).3105")
+                try? FileManager.default.removeItem(at: targetStageFile)
+                if let idx = self.targets.firstIndex(where: { $0.id == target.id }) {
+                    self.targets[idx].isPatched = false
+                }
+                Logger.shared.log("[Restore] Khôi phục dữ liệu gốc cho \(target.name) (\(target.bundleID))")
             }
-            Logger.shared.log("[Restore] Đã hoàn tác tệp gốc cho \(target.name) (\(target.bundleID))")
+
+            self.isWorking = false
+            self.alertTitle = self.isVietnamese ? "Đã hoàn tác xong!" : "Restore Completed!"
+            self.alertMessage = self.isVietnamese
+                ? "Đã khôi phục dữ liệu gốc cho Free Fire VN."
+                : "Original files restored for Free Fire VN."
+            self.showAlert = true
         }
-        statusBanner = "Đã hoàn tác khôi phục tệp gốc cho \(chosen.count) mục tiêu."
     }
 }

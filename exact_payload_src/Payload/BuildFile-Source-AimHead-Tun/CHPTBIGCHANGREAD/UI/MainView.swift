@@ -7,6 +7,7 @@ struct MainView: View {
     @EnvironmentObject var logger: Logger
 
     @State private var showFileImporter: Bool = false
+    @State private var showFullHubSheet: Bool = false
     @State private var showLogSheet: Bool = false
     @State private var showSettingsSheet: Bool = false
 
@@ -25,7 +26,6 @@ struct MainView: View {
                 VStack(spacing: 16) {
                     topNavigationBar
                     heroHeaderCard
-                    patchPackageCard
                     targetSelectionCard
                     actionButtonsSection
                     infoGuideCard
@@ -34,6 +34,33 @@ struct MainView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
+
+            if store.isWorking {
+                Color.black.opacity(0.55).ignoresSafeArea()
+                VStack(spacing: 14) {
+                    ProgressView()
+                        .tint(emerald)
+                        .scaleEffect(1.3)
+                    Text(store.workingLabel)
+                        .font(.headline)
+                        .foregroundColor(.white)
+                    Text(store.isVietnamese ? "Vui lòng giữ màn hình trong giây lát." : "Please keep this screen open.")
+                        .font(.caption)
+                        .foregroundColor(Color.white.opacity(0.7))
+                }
+                .padding(24)
+                .background(cardDark)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(emerald.opacity(0.35), lineWidth: 1)
+                )
+                .cornerRadius(20)
+            }
+        }
+        .alert(store.alertTitle, isPresented: $store.showAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.alertMessage)
         }
         .fileImporter(
             isPresented: $showFileImporter,
@@ -43,6 +70,11 @@ struct MainView: View {
             if case .success(let urls) = result, let first = urls.first {
                 store.importPatchFile(from: first)
             }
+        }
+        .sheet(isPresented: $showFullHubSheet) {
+            Full3105HubView()
+                .environmentObject(store)
+                .environmentObject(logger)
         }
         .sheet(isPresented: $showLogSheet) {
             LogView()
@@ -55,15 +87,59 @@ struct MainView: View {
         }
     }
 
+    // Top bar matching video 00:00 & 00:05.500 (5-item Menu on green shield button)
     private var topNavigationBar: some View {
         HStack {
-            Button {
-                showSettingsSheet = true
+            Menu {
+                Button {
+                    store.refreshInstalledStatus()
+                } label: {
+                    Label(
+                        store.isVietnamese ? "Quét lại dữ liệu game" : "Rescan Game Data",
+                        systemImage: "arrow.clockwise"
+                    )
+                }
+
+                Button {
+                    showFileImporter = true
+                } label: {
+                    Label(
+                        store.isVietnamese ? "Tệp" : "Files",
+                        systemImage: "folder"
+                    )
+                }
+
+                Button {
+                    showFullHubSheet = true
+                } label: {
+                    Label(
+                        store.isVietnamese ? "Mở giao diện 3105 đầy đủ" : "Open Full 3105 Hub",
+                        systemImage: "square.grid.2x2.fill"
+                    )
+                }
+
+                Button {
+                    showLogSheet = true
+                } label: {
+                    Label(
+                        store.isVietnamese ? "Nhật ký phiên" : "Session Logs",
+                        systemImage: "doc.text"
+                    )
+                }
+
+                Button {
+                    showSettingsSheet = true
+                } label: {
+                    Label(
+                        store.isVietnamese ? "Cài đặt" : "Settings",
+                        systemImage: "gearshape"
+                    )
+                }
             } label: {
                 ZStack {
                     Circle()
                         .fill(cardDark)
-                        .frame(width: 38, height: 38)
+                        .frame(width: 40, height: 40)
                         .overlay(Circle().stroke(emerald.opacity(0.35), lineWidth: 1))
                     Image(systemName: "checkmark.shield.fill")
                         .foregroundColor(emerald)
@@ -100,27 +176,17 @@ struct MainView: View {
         }
     }
 
+    // Hero card matching video 00:00 with real BIGCHANG dragon icon
     private var heroHeaderCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(hex: "140C1C"))
-                        .frame(width: 58, height: 58)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(emerald.opacity(0.35), lineWidth: 1)
-                        )
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(hex: "FF4FD8"), emerald],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
+                BrandLogoView()
+                    .frame(width: 60, height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(emerald.opacity(0.35), lineWidth: 1)
+                    )
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -157,7 +223,7 @@ struct MainView: View {
                 deviceBadge(icon: "iphone", text: "iOS \(DeviceInfo.systemVersion)")
                 deviceBadge(icon: "cpu", text: DeviceInfo.machineIdentifier)
                 Spacer()
-                deviceBadge(icon: "key.fill", text: "Key: \(auth.savedKey)")
+                deviceBadge(icon: "key.fill", text: auth.savedKey)
             }
         }
         .padding(16)
@@ -188,83 +254,7 @@ struct MainView: View {
         .cornerRadius(10)
     }
 
-    private var patchPackageCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.isVietnamese ? "Tệp Patch (.3105)" : "Patch Package (.3105)")
-                        .font(.headline.bold())
-                        .foregroundColor(.white)
-                    Text(store.isVietnamese ? "Đã tích hợp sẵn vào mục Patch" : "Loaded in Patch slot")
-                        .font(.caption)
-                        .foregroundColor(Color.white.opacity(0.6))
-                }
-                Spacer()
-                Button {
-                    showFileImporter = true
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "plus.circle.fill")
-                        Text(store.isVietnamese ? "Thêm file" : "Import")
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(emerald)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(emerald.opacity(0.14))
-                    .clipShape(Capsule())
-                }
-            }
-
-            ForEach(store.patches) { patch in
-                let isCurrent = patch.id == store.selectedPatchID
-                Button {
-                    store.selectedPatchID = patch.id
-                } label: {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(emerald.opacity(0.15))
-                                .frame(width: 40, height: 40)
-                            Text("3105")
-                                .font(.caption2.bold())
-                                .foregroundColor(emerald)
-                        }
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(patch.fileName)
-                                .font(.subheadline.bold())
-                                .foregroundColor(.white)
-                            Text("\(patch.formattedSize) • Schema v\(patch.schemaVersion) • 3105PATCH")
-                                .font(.caption2)
-                                .foregroundColor(Color.white.opacity(0.6))
-                        }
-
-                        Spacer()
-
-                        Image(systemName: isCurrent ? "checkmark.circle.fill" : "circle")
-                            .font(.title3)
-                            .foregroundColor(isCurrent ? emerald : Color.white.opacity(0.35))
-                    }
-                    .padding(12)
-                    .background(cardInner)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(isCurrent ? emerald : emerald.opacity(0.18), lineWidth: isCurrent ? 1.5 : 1)
-                    )
-                    .cornerRadius(14)
-                }
-            }
-        }
-        .padding(16)
-        .background(cardDark)
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(emerald.opacity(0.22), lineWidth: 1)
-        )
-        .cornerRadius(20)
-    }
-
+    // Target card with AimHead FFVN + AIMHEAD FFVN.3105
     private var targetSelectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -312,7 +302,7 @@ struct MainView: View {
                         ZStack {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(emerald.opacity(0.12))
-                                .frame(width: 44, height: 44)
+                                .frame(width: 46, height: 46)
                             Text(item.badge)
                                 .font(.caption.bold())
                                 .foregroundColor(emerald)
@@ -325,15 +315,23 @@ struct MainView: View {
                             Text(item.bundleID)
                                 .font(.system(size: 12, design: .monospaced))
                                 .foregroundColor(Color.white.opacity(0.6))
-                            Text(
-                                item.isPatched
-                                ? (store.isVietnamese ? "Đã áp dụng patch" : "Patch applied")
-                                : (item.isInstalled
-                                   ? (store.isVietnamese ? "Đã cài đặt game" : "Game installed")
-                                   : (store.isVietnamese ? "Chưa cài đặt game" : "Game not installed"))
-                            )
-                            .font(.caption2.weight(.medium))
-                            .foregroundColor(item.isPatched ? emerald : (item.isInstalled ? emerald : Color(hex: "F5B841")))
+                            HStack(spacing: 6) {
+                                Text(store.activePatch?.fileName ?? "AIMHEAD FFVN.3105")
+                                    .font(.caption2.bold())
+                                    .foregroundColor(emerald)
+                                Text("•")
+                                    .font(.caption2)
+                                    .foregroundColor(Color.white.opacity(0.4))
+                                Text(
+                                    item.isPatched
+                                    ? (store.isVietnamese ? "Đã kích hoạt" : "Applied")
+                                    : (item.isInstalled
+                                       ? (store.isVietnamese ? "Đã cài đặt game" : "Installed")
+                                       : (store.isVietnamese ? "Chưa cài đặt game" : "Not installed"))
+                                )
+                                .font(.caption2.weight(.medium))
+                                .foregroundColor(item.isPatched ? emerald : (item.isInstalled ? emerald : Color(hex: "F5B841")))
+                            }
                         }
 
                         Spacer()
@@ -342,13 +340,13 @@ struct MainView: View {
                             .font(.title3)
                             .foregroundColor(item.isSelected ? emerald : Color.white.opacity(0.3))
                     }
-                    .padding(12)
+                    .padding(14)
                     .background(cardInner)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(item.isSelected ? emerald : emerald.opacity(0.15), lineWidth: item.isSelected ? 1.5 : 1)
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(item.isSelected ? emerald : emerald.opacity(0.18), lineWidth: item.isSelected ? 1.5 : 1)
                     )
-                    .cornerRadius(14)
+                    .cornerRadius(16)
                 }
             }
         }
@@ -361,26 +359,9 @@ struct MainView: View {
         .cornerRadius(20)
     }
 
+    // Patch & Restore buttons matching video
     private var actionButtonsSection: some View {
         VStack(spacing: 12) {
-            if let banner = store.statusBanner {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundColor(emerald)
-                    Text(banner)
-                        .font(.caption.weight(.medium))
-                        .foregroundColor(.white)
-                    Spacer()
-                }
-                .padding(12)
-                .background(emerald.opacity(0.14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(emerald.opacity(0.4), lineWidth: 1)
-                )
-                .cornerRadius(12)
-            }
-
             Button {
                 store.applySelectedPatches()
             } label: {
@@ -391,10 +372,11 @@ struct MainView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
-                .background(emerald)
+                .background(store.selectedTargets.isEmpty ? emerald.opacity(0.35) : emerald)
                 .foregroundColor(Color(hex: "04130A"))
                 .cornerRadius(16)
             }
+            .disabled(store.selectedTargets.isEmpty)
 
             Button {
                 store.restoreSelectedPatches()
@@ -414,24 +396,16 @@ struct MainView: View {
                 )
                 .cornerRadius(16)
             }
+            .disabled(store.selectedTargets.isEmpty)
         }
     }
 
+    // Information card matching video 01, 02, 03
     private var infoGuideCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(store.isVietnamese ? "Thông tin" : "Information")
-                    .font(.headline.bold())
-                    .foregroundColor(.white)
-                Spacer()
-                Button {
-                    showLogSheet = true
-                } label: {
-                    Text("Nhật ký (\(logger.logs.count))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(emerald)
-                }
-            }
+            Text(store.isVietnamese ? "Thông tin" : "Information")
+                .font(.headline.bold())
+                .foregroundColor(.white)
 
             guideRow(num: "01", text: store.isVietnamese ? "Chọn một hoặc nhiều game bên trên." : "Select one or more games above.")
             guideRow(num: "02", text: store.isVietnamese ? "Patch áp dụng bản hack, Hoàn tác khôi phục tệp gốc." : "Patch applies the mod, Restore recovers original files.")
@@ -458,6 +432,72 @@ struct MainView: View {
             Text(text)
                 .font(.subheadline)
                 .foregroundColor(Color.white.opacity(0.75))
+        }
+    }
+}
+
+// Full 3105 Hub Sheet (opened from shield menu -> "Mở giao diện 3105 đầy đủ")
+struct Full3105HubView: View {
+    @EnvironmentObject var store: PatchManager
+    @EnvironmentObject var logger: Logger
+    @Environment(\.dismiss) private var dismiss
+    @State private var showImporter = false
+
+    var body: some View {
+        NavigationView {
+            List {
+                Section(header: Text("Gói Patch (.3105) đang hoạt động")) {
+                    ForEach(store.patches) { patch in
+                        Button {
+                            store.selectedPatchID = patch.id
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(patch.fileName)
+                                        .font(.headline)
+                                        .foregroundColor(.primary)
+                                    Text("UUID: \(patch.packageUUID)")
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                    Text("Schema v\(patch.schemaVersion) • \(patch.formattedSize) • Payload: \(patch.payloadBytes) B")
+                                        .font(.caption2)
+                                        .foregroundColor(.green)
+                                }
+                                Spacer()
+                                if patch.id == store.selectedPatchID {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundColor(.green)
+                                }
+                            }
+                        }
+                    }
+
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Nhập tệp .3105 khác...", systemImage: "square.and.arrow.down")
+                    }
+                }
+
+                Section(header: Text("Mở rộng mục tiêu Free Fire")) {
+                    Toggle("Thêm Free Fire MAX (com.dts.freefiremax)", isOn: $store.includeFFMax)
+                }
+            }
+            .navigationTitle("Giao diện 3105 đầy đủ")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Xong") { dismiss() }
+                }
+            }
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.data, .item],
+                allowsMultipleSelection: false
+            ) { result in
+                if case .success(let urls) = result, let first = urls.first {
+                    store.importPatchFile(from: first)
+                }
+            }
         }
     }
 }

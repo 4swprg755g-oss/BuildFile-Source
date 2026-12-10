@@ -37,6 +37,9 @@
 		B20000020000000000001038 /* KernelHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001038 /* KernelHelper.m */; };
 		B20000020000000000001040 /* patchfinder.c in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001040 /* patchfinder.c */; };
 		B20000020000000000001050 /* AIMHEAD FFVN.3105 in Resources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001050 /* AIMHEAD FFVN.3105 */; };
+		B20000020000000000001051 /* MenuLogo Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001051 /* Contents.json */; };
+		B20000020000000000001052 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001052 /* Assets.xcassets */; };
+		B20000020000000000001053 /* MenuLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = A10000010000000000001053 /* MenuLogo.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -86,6 +89,9 @@
 		A10000010000000000001042 /* .gitkeep */ = {isa = PBXFileReference; lastKnownFileType = text; path = "CHPTBIGCHANGREAD/External/lib/.gitkeep"; sourceTree = "<group>"; };
 		A10000010000000000001043 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CHPTBIGCHANGREAD/Resources/Info.plist"; sourceTree = "<group>"; };
 		A10000010000000000001050 /* AIMHEAD FFVN.3105 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CHPTBIGCHANGREAD/Resources/Patches/AIMHEAD FFVN.3105"; sourceTree = "<group>"; };
+		A10000010000000000001051 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text; path = "CHPTBIGCHANGREAD/Assets.xcassets/MenuLogo.imageset/Contents.json"; sourceTree = "<group>"; };
+		A10000010000000000001052 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "CHPTBIGCHANGREAD/Assets.xcassets"; sourceTree = "<group>"; };
+		A10000010000000000001053 /* MenuLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "CHPTBIGCHANGREAD/Resources/MenuLogo.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXNativeTarget section */
@@ -152,6 +158,9 @@
 				B20000020000000000001006 /* Contents.json in Resources */,
 				B20000020000000000001007 /* Contents.json in Resources */,
 				B20000020000000000001050 /* AIMHEAD FFVN.3105 in Resources */,
+				B20000020000000000001051 /* MenuLogo Contents.json in Resources */,
+				B20000020000000000001052 /* Assets.xcassets in Resources */,
+				B20000020000000000001053 /* MenuLogo.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

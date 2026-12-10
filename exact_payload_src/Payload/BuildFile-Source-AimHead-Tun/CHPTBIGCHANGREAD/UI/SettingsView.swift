@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("Phiên đăng nhập Key")) {
+                Section(header: Text("Tài khoản & Key kích hoạt")) {
                     HStack {
                         Text("Trạng thái")
                         Spacer()
@@ -16,7 +16,7 @@ struct SettingsView: View {
                             .foregroundColor(.green)
                     }
                     HStack {
-                        Text("Key hiện tại")
+                        Text("Key đang dùng")
                         Spacer()
                         Text(auth.savedKey)
                             .font(.system(.body, design: .monospaced))
@@ -25,15 +25,18 @@ struct SettingsView: View {
                         auth.lockApp()
                         dismiss()
                     } label: {
-                        Text("Khóa ứng dụng / Đổi Key")
+                        Text("Đăng xuất / Đổi Key")
                     }
                 }
 
-                Section(header: Text("Gói Patch tích hợp")) {
+                Section(header: Text("Tệp Patch AimHead tích hợp")) {
                     ForEach(store.patches) { p in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(p.fileName).font(.headline)
-                            Text("UUID: \(p.packageUUID)")
+                            Text("Package ID: \(p.packageUUID)")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                            Text("Fingerprint: \(p.keyFingerprintHex)...")
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                         }

@@ -159,7 +159,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				INFOPLIST_FILE = "CHPTBIGCHANGREAD/Resources/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = "10.0";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.apple.mobile.MobileHouseArrest";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "CHPTBIGCHANGREAD/CHPTBIGCHANGREAD-Bridging-Header.h";

@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @State private var statusText: String = "CHẤP TÔ BIGCHANG READ Ready"
+    @State private var statusText: String = "Menu BIGCHANG Ready"
 
     var body: some View {
         NavigationView {
             VStack(spacing: 16) {
-                Text("CHẤP TÔ BIGCHANG READ")
+                Text("Menu BIGCHANG")
                     .font(.title2.bold())
                 Text(statusText)
                     .font(.footnote)
