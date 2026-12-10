@@ -1,36 +1,44 @@
--- Blox Fruits Extended Attack Range (Hitbox & Weapon Reach)
+-- Blox Fruits Extended Attack Range (999 Studs) + Floating Toggle Button
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
 
--- Cấu hình mặc định
+-- Ngắt vòng lặp cũ nếu chạy lại script nhiều lần
+if _G.BF_Reach_Conn then
+    pcall(function() _G.BF_Reach_Conn:Disconnect() end)
+    _G.BF_Reach_Conn = nil
+end
+
+-- Cấu hình mặc định (999 studs)
 local Config = {
     Enabled = true,
-    Range = 55,              -- Tầm đánh (khuyên dùng 50-65 để server nhận sát thương ổn định)
-    TargetEnemies = true,    -- Áp dụng cho Quái / Boss (workspace.Enemies)
-    TargetPlayers = false,   -- Áp dụng cho Người chơi khác (PvP)
-    ShowHitbox = true,       -- Hiển thị khung mờ để căn khoảng cách
-    HitboxTransparency = 0.85
+    Range = 999,             -- Tầm đánh tối đa 999 studs
+    TargetEnemies = true,    -- Áp dụng cho Quái / Boss
+    TargetPlayers = false,   -- Áp dụng cho Người chơi (PvP)
+    ShowHitbox = true,       -- Hiển thị khung mờ căn khoảng cách
+    HitboxTransparency = 0.88
 }
 
 local OriginalSizes = setmetatable({}, { __mode = "k" })
 
 -- Khôi phục kích thước gốc cho toàn bộ mục tiêu
 local function RestoreAll()
-    for hrp, origSize in pairs(OriginalSizes) do
-        if hrp and hrp.Parent then
+    for part, origSize in pairs(OriginalSizes) do
+        if part and part.Parent then
             pcall(function()
-                hrp.Size = origSize
-                hrp.Transparency = 1
-                hrp.CanCollide = false
+                part.Size = origSize
+                if part.Name == "HumanoidRootPart" then
+                    part.Transparency = 1
+                end
+                part.CanCollide = false
             end)
         end
     end
     table.clear(OriginalSizes)
 end
 
--- Áp dụng mở rộng hitbox cho một nhân vật mục tiêu
+-- Mở rộng Hitbox mục tiêu
 local function ApplyReachToModel(model)
     if not model or model == LocalPlayer.Character then return end
     local hrp = model:FindFirstChild("HumanoidRootPart")
@@ -51,7 +59,7 @@ local function ApplyReachToModel(model)
     hrp.Transparency = Config.ShowHitbox and Config.HitboxTransparency or 1
 end
 
--- Mở rộng Handle của vũ khí/Melee đang trang bị
+-- Mở rộng Handle vũ khí/Melee đang cầm (giữ Massless để không bị văng nhân vật)
 local function ApplyToolReach()
     local char = LocalPlayer.Character
     if not char then return end
@@ -74,7 +82,7 @@ end
 
 -- Vòng lặp cập nhật tối ưu FPS (0.12s/lần)
 local lastTick = 0
-local Connection = RunService.Heartbeat:Connect(function()
+_G.BF_Reach_Conn = RunService.Heartbeat:Connect(function()
     if not Config.Enabled then return end
     local now = tick()
     if now - lastTick < 0.12 then return end
@@ -100,7 +108,7 @@ local Connection = RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Tạo giao diện điều khiển nhanh trên màn hình
+-- Khởi tạo ScreenGui
 local uiParent = (gethui and gethui()) or game:GetService("CoreGui")
 if uiParent:FindFirstChild("BF_Reach_GUI") then
     uiParent.BF_Reach_GUI:Destroy()
@@ -109,53 +117,141 @@ end
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "BF_Reach_GUI"
 ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = uiParent
 
+-- Hỗ trợ kéo thả mượt trên cảm ứng & phân biệt Tap vs Drag
+local function MakeDraggable(dragHandle, targetFrame, onTap)
+    local dragging = false
+    local moved = false
+    local dragStart, startPos
+
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            moved = false
+            dragStart = input.Position
+            startPos = targetFrame.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local delta = input.Position - dragStart
+            if delta.Magnitude > 7 then
+                moved = true
+            end
+            targetFrame.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+            dragging = false
+            if not moved and onTap then
+                onTap()
+            end
+        end
+    end)
+end
+
+-- ==========================================
+-- 1. NÚT NỔI (FLOATING BUTTON)
+-- ==========================================
+local FloatBtn = Instance.new("TextButton")
+FloatBtn.Name = "FloatingToggle"
+FloatBtn.Size = UDim2.new(0, 50, 0, 50)
+FloatBtn.Position = UDim2.new(0.03, 0, 0.16, 0)
+FloatBtn.BackgroundColor3 = Color3.fromRGB(16, 16, 24)
+FloatBtn.Text = ""
+FloatBtn.AutoButtonColor = false
+FloatBtn.Parent = ScreenGui
+
+local FloatCorner = Instance.new("UICorner", FloatBtn)
+FloatCorner.CornerRadius = UDim.new(1, 0)
+
+local FloatStroke = Instance.new("UIStroke", FloatBtn)
+FloatStroke.Color = Color3.fromRGB(16, 185, 129)
+FloatStroke.Thickness = 2.2
+
+local FloatTitle = Instance.new("TextLabel")
+FloatTitle.Size = UDim2.new(1, 0, 0, 22)
+FloatTitle.Position = UDim2.new(0, 0, 0, 6)
+FloatTitle.BackgroundTransparency = 1
+FloatTitle.Text = "BF"
+FloatTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+FloatTitle.Font = Enum.Font.GothamBlack
+FloatTitle.TextSize = 14
+FloatTitle.Parent = FloatBtn
+
+local FloatSub = Instance.new("TextLabel")
+FloatSub.Size = UDim2.new(1, 0, 0, 16)
+FloatSub.Position = UDim2.new(0, 0, 0, 26)
+FloatSub.BackgroundTransparency = 1
+FloatSub.Text = tostring(Config.Range)
+FloatSub.TextColor3 = Color3.fromRGB(52, 211, 153)
+FloatSub.Font = Enum.Font.GothamBold
+FloatSub.TextSize = 11
+FloatSub.Parent = FloatBtn
+
+-- ==========================================
+-- 2. KHUNG MENU CHÍNH
+-- ==========================================
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 220, 0, 175)
-MainFrame.Position = UDim2.new(0.04, 0, 0.25, 0)
+MainFrame.Name = "MainMenu"
+MainFrame.Size = UDim2.new(0, 224, 0, 178)
+MainFrame.Position = UDim2.new(0.03, 0, 0.26, 0)
 MainFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
 MainFrame.BorderSizePixel = 0
+MainFrame.Visible = true
 MainFrame.Parent = ScreenGui
 
-local Corner = Instance.new("UICorner", MainFrame)
-Corner.CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
 
 local Stroke = Instance.new("UIStroke", MainFrame)
 Stroke.Color = Color3.fromRGB(220, 38, 38)
 Stroke.Thickness = 1.3
 
+local HeaderBar = Instance.new("Frame")
+HeaderBar.Size = UDim2.new(1, 0, 0, 30)
+HeaderBar.BackgroundTransparency = 1
+HeaderBar.Parent = MainFrame
+
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -12, 0, 28)
-Title.Position = UDim2.new(0, 10, 0, 2)
+Title.Size = UDim2.new(1, -36, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "BF REACH • TẦM ĐÁNH XA"
+Title.Text = "BF REACH • 999 STUDS"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 12
 Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = MainFrame
+Title.Parent = HeaderBar
 
--- Kéo thả khung UI trên cả cảm ứng & chuột
-local dragging, dragStart, startPos
-Title.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPos = MainFrame.Position
-    end
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 24, 0, 22)
+MinBtn.Position = UDim2.new(1, -30, 0, 4)
+MinBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 44)
+MinBtn.Text = "—"
+MinBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 12
+MinBtn.Parent = HeaderBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 6)
+
+MinBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
 end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-        local delta = input.Position - dragStart
-        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
+
+MakeDraggable(FloatBtn, FloatBtn, function()
+    MainFrame.Visible = not MainFrame.Visible
 end)
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-    end
-end)
+MakeDraggable(HeaderBar, MainFrame, nil)
 
 -- Nút Bật / Tắt chính
 local ToggleBtn = Instance.new("TextButton")
@@ -169,19 +265,31 @@ ToggleBtn.TextSize = 12
 ToggleBtn.Parent = MainFrame
 Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 7)
 
-ToggleBtn.MouseButton1Click:Connect(function()
-    Config.Enabled = not Config.Enabled
+local function RefreshUIState()
     if Config.Enabled then
         ToggleBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
         ToggleBtn.Text = "TRẠNG THÁI: BẬT (" .. Config.Range .. " studs)"
+        FloatStroke.Color = Color3.fromRGB(16, 185, 129)
+        FloatSub.Text = tostring(Config.Range)
+        FloatSub.TextColor3 = Color3.fromRGB(52, 211, 153)
     else
         ToggleBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 28)
         ToggleBtn.Text = "TRẠNG THÁI: TẮT"
+        FloatStroke.Color = Color3.fromRGB(220, 38, 38)
+        FloatSub.Text = "OFF"
+        FloatSub.TextColor3 = Color3.fromRGB(248, 113, 113)
+    end
+end
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    Config.Enabled = not Config.Enabled
+    if not Config.Enabled then
         RestoreAll()
     end
+    RefreshUIState()
 end)
 
--- Hàng nút chọn nhanh tầm đánh
+-- Hàng nút chọn nhanh tầm đánh (55, 150, 500, 999)
 local PresetLabel = Instance.new("TextLabel")
 PresetLabel.Size = UDim2.new(1, -20, 0, 18)
 PresetLabel.Position = UDim2.new(0, 10, 0, 72)
@@ -193,11 +301,11 @@ PresetLabel.TextSize = 11
 PresetLabel.TextXAlignment = Enum.TextXAlignment.Left
 PresetLabel.Parent = MainFrame
 
-local presets = { 35, 55, 75, 100 }
+local presets = { 55, 150, 500, 999 }
 for i, val in ipairs(presets) do
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 46, 0, 26)
-    btn.Position = UDim2.new(0, 10 + (i - 1) * 51, 0, 92)
+    btn.Size = UDim2.new(0, 47, 0, 26)
+    btn.Position = UDim2.new(0, 10 + (i - 1) * 52, 0, 92)
     btn.BackgroundColor3 = Color3.fromRGB(32, 32, 44)
     btn.Text = tostring(val)
     btn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -208,15 +316,13 @@ for i, val in ipairs(presets) do
 
     btn.MouseButton1Click:Connect(function()
         Config.Range = val
-        if Config.Enabled then
-            ToggleBtn.Text = "TRẠNG THÁI: BẬT (" .. Config.Range .. " studs)"
-        end
+        RefreshUIState()
     end)
 end
 
 -- Nút chuyển đổi mục tiêu Quái / Người chơi
 local EnemyBtn = Instance.new("TextButton")
-EnemyBtn.Size = UDim2.new(0, 97, 0, 28)
+EnemyBtn.Size = UDim2.new(0, 99, 0, 28)
 EnemyBtn.Position = UDim2.new(0, 10, 0, 128)
 EnemyBtn.BackgroundColor3 = Color3.fromRGB(37, 99, 235)
 EnemyBtn.Text = "Quái: BẬT"
@@ -234,8 +340,8 @@ EnemyBtn.MouseButton1Click:Connect(function()
 end)
 
 local PlayerBtn = Instance.new("TextButton")
-PlayerBtn.Size = UDim2.new(0, 97, 0, 28)
-PlayerBtn.Position = UDim2.new(0, 113, 0, 128)
+PlayerBtn.Size = UDim2.new(0, 99, 0, 28)
+PlayerBtn.Position = UDim2.new(0, 115, 0, 128)
 PlayerBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
 PlayerBtn.Text = "PvP: TẮT"
 PlayerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
