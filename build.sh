@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-PROJECT_NAME="Tun"
-SCHEME_NAME="Tun"
+PROJECT_NAME="bad_query"
+SCHEME_NAME="bad_query"
 BUILD_DIR="build"
 
 rm -rf "$BUILD_DIR" Payload "$PROJECT_NAME.ipa"
