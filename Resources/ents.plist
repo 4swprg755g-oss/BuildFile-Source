@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>application-identifier</key>
-    <string>TEAMID.com.apple.mobile.MobileHouseArrest</string>
+    <string>TEAMID.com.tun.aimhead</string>
     <key>get-task-allow</key>
     <true/>
 </dict>
