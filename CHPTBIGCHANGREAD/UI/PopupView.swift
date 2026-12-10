@@ -1,9 +1,23 @@
-let cleanedKey = inputKey.trimmingCharacters(in: .whitespacesAndNewlines)
-let validKeys = ["KEY_CU_NEU_CO", "tun"]
+import SwiftUI
 
-if validKeys.contains(cleanedKey) {
-    isUnlocked = true
-    showError = false
-} else {
-    showError = true
+struct PopupView: View {
+    @State private var statusText: String = "CHẤP TÔ BIGCHANG READ Ready"
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 16) {
+                Text("CHẤP TÔ BIGCHANG READ")
+                    .font(.title2.bold())
+                Text(statusText)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                Button("Execute") {
+                    Logger.shared.log("[PopupView] triggered")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding()
+            .navigationTitle("Popup")
+        }
+    }
 }

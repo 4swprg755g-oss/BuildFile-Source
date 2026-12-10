@@ -1,0 +1,48 @@
+name: Build SwiftUI IPA with Key tun (CHPTBIGCHANGREAD)
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+    inputs:
+      build_target:
+        description: "Chon che do build (swiftui_tun = App moi co key tun, legacy_3105 = Payload 3105 goc)"
+        required: false
+        default: "swiftui_tun"
+        type: choice
+        options:
+          - swiftui_tun
+          - legacy_3105
+
+concurrency:
+  group: build-CHPTBIGCHANGREAD-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Build SwiftUI App (Key tun + AIMHEAD FFVN.3105)
+        if: ${{ github.event.inputs.build_target != 'legacy_3105' }}
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Package Legacy 3105 Payload (Optional)
+        if: ${{ github.event.inputs.build_target == 'legacy_3105' }}
+        run: |
+          rm -rf Payload "CHPTBIGCHANGREAD.ipa"
+          mkdir -p Payload
+          cp -Rp exact_payload_src/Payload/. Payload/
+          find Payload -type f -exec file {} + | grep "Mach-O" | cut -d: -f1 | xargs -I {} chmod 755 "{}" || true
+          zip -qry "CHPTBIGCHANGREAD.ipa" Payload
+          ls -lh "CHPTBIGCHANGREAD.ipa"
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: "CHPTBIGCHANGREAD-Tun-IPA"
+          path: "CHPTBIGCHANGREAD.ipa"
+          if-no-files-found: error
