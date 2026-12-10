@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-PROJECT_NAME="SovereignSolitude"
-SCHEME_NAME="SovereignSolitude"
+PROJECT_NAME="CHPTBIGCHANGREAD"
+SCHEME_NAME="CHPTBIGCHANGREAD"
 BUILD_DIR="build"
 
 rm -rf "$BUILD_DIR" Payload "$PROJECT_NAME.ipa"
