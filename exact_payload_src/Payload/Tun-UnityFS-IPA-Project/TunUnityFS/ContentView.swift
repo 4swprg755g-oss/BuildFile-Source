@@ -67,7 +67,7 @@ struct UnityFSWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            print("Web content load failed: \\(error.localizedDescription)")
+            print("Web content load failed: \(error.localizedDescription)")
         }
     }
 }
