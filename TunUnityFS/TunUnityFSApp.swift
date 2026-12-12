@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PRODUCT_NAMEApp: App {
+struct TunUnityFSApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()

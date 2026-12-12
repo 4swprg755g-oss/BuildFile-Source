@@ -1,7 +1,7 @@
-# PRODUCT_NAME Full Xcode Source
+# TunUnityFS Full Xcode Source
 
-Bundle ID: $(PRODUCT_BUNDLE_IDENTIFIER)
-Version: $(MARKETING_VERSION) (MARKETING_VERSION)
+Bundle ID: com.tuan2319v.tununityfs
+Version: 28.2 (1)
 Minimum iOS: 15.0
 
 Build command:
