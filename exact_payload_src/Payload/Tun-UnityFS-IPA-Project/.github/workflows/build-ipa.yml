@@ -1,0 +1,33 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build iOS app
+        run: |
+          xcodebuild -project TunUnityFS.xcodeproj \\
+            -target TunUnityFS \\
+            -configuration Release \\
+            -sdk iphoneos \\
+            -derivedDataPath build/DerivedData \\
+            CODE_SIGNING_ALLOWED=NO \\
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/TunUnityFS.app build/Payload/
+          cd build
+          zip -r ../Tun-UnityFS-unsigned.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tun-UnityFS-IPA
+          path: Tun-UnityFS-unsigned.ipa
+          if-no-files-found: error
