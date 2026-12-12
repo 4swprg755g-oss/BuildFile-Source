@@ -1,1 +1,0 @@
-Tun UnityFS iOS wrapper\nSource UI: tun-v28.html (bundled unchanged as Resources/index.html)\nMinimum iOS: 14.0\nBundle ID: com.tun.unityfseditor\nOutput: unsigned IPA via GitHub Actions\n

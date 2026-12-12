@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-PROJECT_NAME="TunUnityFS"
-SCHEME_NAME="TunUnityFS"
+PROJECT_NAME="PRODUCT_NAME"
+SCHEME_NAME="PRODUCT_NAME"
 BUILD_DIR="build"
 
 rm -rf "$BUILD_DIR" Payload "$PROJECT_NAME.ipa"

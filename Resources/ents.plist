@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>application-identifier</key>
-    <string>TEAMID.com.tun.unityfseditor</string>
+    <string>TEAMID.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>get-task-allow</key>
     <true/>
 </dict>
