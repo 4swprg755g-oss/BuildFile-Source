@@ -159,7 +159,7 @@
 			buildSettings = {
 				INFOPLIST_FILE = "TunUnityFS/Resources/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.tuan2319v.tununityfs";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.tun.unityfseditor";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "TunUnityFS/TunUnityFS-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @State private var statusText: String = "UnityFS Editor Ready"
+    @State private var statusText: String = "Tun UnityFS Ready"
 
     var body: some View {
         NavigationView {
             VStack(spacing: 16) {
-                Text("UnityFS Editor")
+                Text("Tun UnityFS")
                     .font(.title2.bold())
                 Text(statusText)
                     .font(.footnote)
