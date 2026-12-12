@@ -26,10 +26,18 @@ struct UnityFSWebView: UIViewRepresentable {
         webView.scrollView.keyboardDismissMode = .interactive
         webView.allowsBackForwardNavigationGestures = false
 
-        if let fileURL = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Resources") {
-            webView.loadFileURL(fileURL, allowingReadAccessTo: fileURL.deletingLastPathComponent())
+        let htmlURL =
+            Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Resources")
+            ?? Bundle.main.url(forResource: "index", withExtension: "html")
+
+        if let fileURL = htmlURL {
+            let readRoot = fileURL.deletingLastPathComponent()
+            webView.loadFileURL(fileURL, allowingReadAccessTo: readRoot)
         } else {
-            webView.loadHTMLString("<html><body style='background:#090D16;color:white;font:17px -apple-system;padding:24px'>Không tìm thấy giao diện ứng dụng.</body></html>", baseURL: nil)
+            webView.loadHTMLString(
+                "<html><body style='background:#090D16;color:white;font:17px -apple-system;padding:24px'>Không tìm thấy Resources/index.html trong ứng dụng. Hãy build lại từ ZIP đầy đủ.</body></html>",
+                baseURL: nil
+            )
         }
         return webView
     }

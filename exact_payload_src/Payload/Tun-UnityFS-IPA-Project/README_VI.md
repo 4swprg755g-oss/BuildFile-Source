@@ -21,3 +21,8 @@
 ## Lưu ý
 - ZIP là mã nguồn dự án + workflow tạo IPA, không phải IPA đã biên dịch sẵn. Cần GitHub Actions trên macOS/Xcode để tạo IPA.
 - IPA workflow tạo là unsigned; cần ký ứng dụng bằng phương thức phù hợp trước khi cài đặt thông thường.
+
+
+## Đã sửa lỗi không tìm thấy tệp app
+
+Thư mục `Resources` được đóng gói thành folder reference trong Xcode để giữ nguyên cấu trúc `TunUnityFS.app/Resources/index.html` và `user-photo.webp`. `ContentView.swift` cũng có đường dẫn dự phòng tìm `index.html` ở thư mục gốc bundle. Workflow kiểm tra các tài nguyên trước khi đóng gói IPA.
